@@ -1,0 +1,69 @@
+<html><body>
+<h1 style="background:red;color:white;text-align:center">AMBULANCE TRACKING WITH ALERT SYSTEM</h1>
+<h2>Distance: <span id="dist">4.69 km</span></h2>
+<h2>Signal: Vasantha Nagar - <span id="sigText">GREEN</span></h2>
+<div style="display:none;gap:15px;align-items:center">
+<div style="background:black;padding:10px;border-radius:15px;display:flex;flex-direction:column;gap:8px">
+<div id="redLight" style="width:60px;height:60px;border-radius:50%;background:#333"></div>
+<div id="yellowLight" style="width:60px;height:60px;border-radius:50%;background:#333"></div>
+<div id="greenLight" style="width:60px;height:60px;border-radius:50%;background:lime"></div>
+</div>
+<h2 id="sigStatus">SIGNAL GREEN - GO</h2>
+</div>
+<h2 id="alert" style="background:lightgreen;padding:15px">No Alert - Ambulance Far</h2>
+<div id="map" style="height:400px"></div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let soundOn=false;
+function enableSound(){
+ if(soundOn) return;
+ soundOn=true;
+ try{ let c=new (window.AudioContext||window.webkitAudioContext)(); c.resume(); }catch(e){}
+}
+document.addEventListener('mousemove', enableSound);
+document.addEventListener('click', enableSound);
+document.addEventListener('keydown', enableSound);
+document.addEventListener('touchstart', enableSound);
+let signal=[9.9252,78.1198];
+let map=L.map('map').setView(signal,13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+L.marker(signal).addTo(map).bindPopup("Signal - Vasantha Nagar");
+let aLat=9.9652, aLng=78.1598;
+let m=L.marker([aLat,aLng]).addTo(map).bindPopup("Ambulance");
+let d=4.69;
+function beep(){
+ if(!soundOn) return;
+ try{
+  let c=new (window.AudioContext||window.webkitAudioContext)();
+  for(let i=0;i<3;i++){let o=c.createOscillator();o.connect(c.destination);o.start(c.currentTime+i*0.4);o.stop(c.currentTime+i*0.4+0.3);}
+ }catch(e){}
+}
+setInterval(function(){
+ if(d>0){
+  d=d-0.2; if(d<0)d=0;
+  aLat=aLat-0.0015; aLng=aLng-0.0015;
+  m.setLatLng([aLat,aLng]); map.panTo([aLat,aLng]);
+  document.getElementById("dist").innerText=d.toFixed(2)+" km";
+  let b=document.getElementById("alert");
+  let r=document.getElementById("redLight");
+  let y=document.getElementById("yellowLight");
+  let g=document.getElementById("greenLight");
+  let s=document.getElementById("sigStatus");
+  let st=document.getElementById("sigText");
+  if(d<=1.0){
+   b.innerText="ALERT!  ";b.style.background="red";b.style.color="white";beep();
+   r.style.background="red"; y.style.background="#333"; g.style.background="#333"; s.innerText="SIGNAL RED - AMBULANCE GO!"; st.innerText="GREEN";
+  }
+  else if(d<=2.0){
+   b.innerText="Ambulance 2 km away - Get Ready!";b.style.background="yellow";b.style.color="black";
+   r.style.background="#333"; y.style.background="yellow"; g.style.background="#333"; s.innerText="SIGNAL YELLOW - GET READY"; st.innerText="YELLOW";
+  }
+  else{
+   b.innerText="No Alert - Ambulance Far";b.style.background="lightgreen";b.style.color="black";
+   r.style.background="#333"; y.style.background="#333"; g.style.background="lime"; s.innerText="SIGNAL GREEN - GO"; st.innerText="GREEN";
+  }
+ }
+},1000);
+</script>
+</body></html>
